@@ -39,7 +39,7 @@ The server gives each tool's name, description and inputs, and tells you at `ini
 1. `getReviews` with filters (rating 1-2 for negative ones, `replied: false` for unanswered ones).
 2. `generateReviewReply` drafts one reply, `generateReviewReplies` many; each is staged in the inbox.
 3. `review_stage_reply` stages the person's own text as the reply.
-4. To send, approve the items (`commandActionItems` with command "approve", one target per item) when the person asks.
+4. To send, approve the items (`commandActionItems` with command "approve", one target per item) when the person asks. A batch answers per item: when some went through, send again only the ones that did not.
 
 ### "What's happening with my ads?"
 
