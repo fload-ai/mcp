@@ -4,7 +4,7 @@ description: Use when the user has Fload MCP tools available and asks about mobi
 license: MIT
 metadata:
   author: fload-ai
-  version: '2.4.0'
+  version: '2.5.0'
 ---
 
 # Fload: Mobile App Analytics via MCP
@@ -23,8 +23,8 @@ The server gives each tool's name, description and inputs, and tells you at `ini
 
 - Start with `listAssets`. An app-level tool takes the app's id as `assetId`. A tool that needs an app and gets none refuses rather than guessing.
 - A tool that changes something refuses an argument it does not take. A read ignores it and says which ones it ignored.
-- Changes never publish in one step. A tool that changes a listing, Apple Ads, a review reply or an experiment stages an item in the Fload inbox. Read it with `getActionItem`, and approve it with `approvePendingAction` or `commandActionItems` only when the person asked for that decision.
-- A big keyword bid change asks first: `asa_update_bid` answers `NEEDS_CONFIRMATION` with the current bid, the new bid, the change in percent and a `confirmId`, and changes nothing. Show the person both bids and the change, and call `asa_update_bid_confirm` only after they say yes. `BID_CHANGED` means Apple's bid moved since they were asked: ask again with the bid as it is now. With an API key the confirm answers `CONFIRM_NEEDS_PERSON`: tell the person to make the change from their own login.
+- On a person's own login, the Apple Ads tools that change a campaign or a keyword and `aso_update_listing_text` make the change in that call. Call them only when the person asked for that change; the answer says whether it was made (`applied`) or waits in the inbox, and why. Every other change, and every change made with an API key, stages an item in the Fload inbox. Read it with `getActionItem`, and approve it with `approvePendingAction` or `commandActionItems` only when the person asked for that decision.
+- A big keyword bid change asks first: `asa_update_bid` answers `NEEDS_CONFIRMATION` with the current bid, the new bid, the change in percent and a `confirmId`, and changes nothing. Show the person both bids and the change, and call `asa_update_bid_confirm` only after they say yes. `BID_CHANGED` means Apple's bid moved since they were asked: ask again with the bid as it is now. With an API key a big bid change is refused rather than asked about: tell the person to make it from their own login.
 - A paid step quotes first: drafting or generating screenshots, making screens again and header art answer `NEEDS_CONFIRMATION` with the cost in credits and a `quoteId`, and start nothing. Show the person the cost, and call the tool's `_confirm` (named in the answer) with the `quoteId` only after they say yes, within 15 minutes. `PRICE_CHANGED` comes with a new quote: show it and ask again. `QUOTE_NOT_FOUND` means quote again.
 - Deleting asks first: `aso_delete_screenshot_set`, `aso_experiment_delete`, `agent_rule_delete`, `attribution_write_key_revoke` and `share_link_revoke` answer `NEEDS_CONFIRMATION` with what will go and a `confirmId`, and change nothing. Show the person that, and call the same tool's `_confirm` (for example `agent_rule_delete_confirm`) with the `confirmId` only after they say yes. A confirm works once, within 15 minutes, from the same login or API key that asked; anything else answers `CONFIRM_NOT_FOUND`.
 - `null` means unknown, not zero. A metric listed as unavailable was not measured: never report it as 0.
@@ -65,7 +65,7 @@ The server gives each tool's name, description and inputs, and tells you at `ini
 
 1. `getAsoSummary` for the app's ASO health, `aso_recommendations` for proposed changes.
 2. `aso_tracked_keywords` for the keywords Fload tracks, their ranks and how much each is searched on the App Store (its `search_popularity` reading, out of 100); `market_*` tools for the market.
-3. `aso_update_listing_text` stages a listing change in the inbox.
+3. `aso_update_listing_text` makes a listing change when the person asks for it (on an API key it stages it in the inbox); `apply: false` only stages it.
 
 ### "Which keywords does my app rank for, and did Fload's change move them?"
 
