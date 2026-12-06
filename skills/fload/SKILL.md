@@ -26,6 +26,7 @@ The server gives each tool's name, description and inputs, and tells you at `ini
 - A big keyword bid change asks first: `asa_update_bid` answers `NEEDS_CONFIRMATION` with the current bid, the new bid, the change in percent and a `confirmId`, and changes nothing. Show the person both bids and the change, and call `asa_update_bid_confirm` only after they say yes. `BID_CHANGED` means Apple's bid moved since they were asked: ask again with the bid as it is now. With an API key the confirm answers `CONFIRM_NEEDS_PERSON`: tell the person to make the change from their own login.
 - `null` means unknown, not zero. A metric listed as unavailable was not measured: never report it as 0.
 - A result marked as an error says why in plain words. Fix the call or tell the person; never retry the same call unchanged.
+- For a whole job (a store listing and its keywords, review replies, Apple Ads, app metrics), read its skill before its first tool call: `get_skill` lists the skills and returns each one.
 
 ## Common workflows
 
