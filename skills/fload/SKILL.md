@@ -21,7 +21,8 @@ The server gives each tool's name, description and inputs, and tells you at `ini
 
 ## Ground rules
 
-- Start with `listAssets`. Every app-level tool takes the app's id as `assetId`; pass it on every call. A tool that needs an app and gets none refuses rather than guessing.
+- Start with `listAssets`. An app-level tool takes the app's id as `assetId`. A tool that needs an app and gets none refuses rather than guessing.
+- A tool that changes something refuses an argument it does not take. A read ignores it and says which ones it ignored.
 - Changes never publish in one step. A tool that changes a listing, Apple Ads, a review reply or an experiment stages an item in the Fload inbox. Read it with `getActionItem`, and approve it with `approvePendingAction` or `commandActionItems` only when the person asked for that decision.
 - A big keyword bid change asks first: `asa_update_bid` answers `NEEDS_CONFIRMATION` with the current bid, the new bid, the change in percent and a `confirmId`, and changes nothing. Show the person both bids and the change, and call `asa_update_bid_confirm` only after they say yes. `BID_CHANGED` means Apple's bid moved since they were asked: ask again with the bid as it is now. With an API key the confirm answers `CONFIRM_NEEDS_PERSON`: tell the person to make the change from their own login.
 - A paid step quotes first: drafting or generating screenshots, making screens again and header art answer `NEEDS_CONFIRMATION` with the cost in credits and a `quoteId`, and start nothing. Show the person the cost, and call the tool's `_confirm` (named in the answer) with the `quoteId` only after they say yes, within 15 minutes. `PRICE_CHANGED` comes with a new quote: show it and ask again. `QUOTE_NOT_FOUND` means quote again.
